@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ph31 League</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing:border-box; margin:0; padding:0; }
+body { font-family:'Poppins', sans-serif; background:#f0f4f8; color:#333; min-height:100vh; transition:0.3s; }
+header { background:#4cd964; color:white; padding:20px; text-align:center; font-size:28px; font-weight:700; box-shadow:0 5px 15px rgba(0,0,0,0.1); }
+.container { max-width:1000px; margin:auto; padding:20px; transition:0.5s; }
+#loginPage { display:flex; justify-content:center; align-items:center; min-height:70vh; }
+.login-card { background:white; padding:50px 40px; border-radius:25px; box-shadow:0 15px 35px rgba(0,0,0,0.1); width:90%; max-width:400px; text-align:center; transition:0.3s; }
+.login-card h2 { margin-bottom:25px; font-size:24px; color:#2d3436; }
+.login-card input { width:100%; padding:15px; margin-bottom:20px; border-radius:12px; border:1px solid #ccc; font-size:16px; }
+.login-card input:focus { border-color:#4cd964; box-shadow:0 0 8px rgba(76,217,100,0.3); outline:none; }
+.login-card button { width:100%; padding:15px; border:none; border-radius:15px; background:#4cd964; color:white; font-size:16px; font-weight:600; cursor:pointer; transition:0.3s; }
+.login-card button:hover { background:#45c857; }
+#coursesPage { display:none; }
+.courses-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:20px; margin-top:40px; }
+.course-card { background:white; padding:40px 20px; border-radius:25px; text-align:center; font-weight:500; font-size:18px; box-shadow:0 10px 25px rgba(0,0,0,0.1); cursor:pointer; transition:0.4s; }
+.course-card:hover { transform:translateY(-8px) scale(1.05); box-shadow:0 15px 35px rgba(0,0,0,0.15); color:#4cd964; }
+#quizPage { display:none; }
+.question-card { background:white; padding:25px; border-radius:20px; box-shadow:0 10px 25px rgba(0,0,0,0.08); margin:20px 0; transition:0.3s; }
+.question-card:hover { transform:translateY(-5px); }
+.question-card p { font-weight:500; font-size:18px; margin-bottom:15px; }
+.option-btn { display:block; width:100%; text-align:left; margin:8px 0; padding:15px; border-radius:15px; border:1px solid #ccc; background:#f9f9f9; cursor:pointer; transition:0.3s; font-size:16px; }
+.option-btn:hover { background:#e6f5eb; }
+.option-selected { background:#4cd964; color:white; border:none; }
+#leaderboardPage { display:none; }
+.leaderboard-top { display:flex; justify-content:space-around; margin-bottom:30px; flex-wrap:wrap; }
+.leader-card { background:white; padding:25px; border-radius:20px; width:30%; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.08); margin-bottom:20px; transition:0.3s; }
+.leader-card.gold { border-top:6px solid #f1c40f; }
+.leader-card.silver { border-top:6px solid #bdc3c7; }
+.leader-card.bronze { border-top:6px solid #cd7f32; }
+.leader-card h3 { margin:10px 0; font-size:20px; font-weight:600; }
+table { width:100%; border-collapse:collapse; background:white; border-radius:12px; overflow:hidden; box-shadow:0 10px 25px rgba(0,0,0,0.08); }
+th, td { padding:14px; text-align:center; border-bottom:1px solid #eee; font-size:16px; }
+th { background:#4cd964; color:white; font-weight:600; }
+@media(max-width:600px){ .leader-card { width:100%; } }
+button.general-btn { padding:12px 25px; border-radius:15px; border:none; background:#4cd964; color:white; font-weight:600; cursor:pointer; margin:10px 5px; transition:0.3s; }
+button.general-btn:hover { background:#45c857; }
+button.logout-btn { background:#e84118; }
+button.logout-btn:hover { background:#c73814; }
+</style>
+</head>
+<body>
+
+<header>Ph31 League</header>
+<div class="container">
+
+<div id="loginPage">
+  <div class="login-card">
+    <h2>Enter Your Name</h2>
+    <input type="text" id="username" placeholder="Your Name">
+    <button onclick="login()">Login</button>
+  </div>
+</div>
+
+<div id="coursesPage">
+  <h2 style="text-align:center; margin-bottom:20px;">Select a Course</h2>
+  <div class="courses-grid" id="coursesList"></div>
+  <div style="text-align:center; margin-top:20px;">
+    <button class="general-btn" onclick="showLeaderboard()">View Leaderboard</button>
+    <button class="general-btn logout-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div id="quizPage">
+  <h2 id="quizTitle" style="text-align:center; margin-bottom:20px;"></h2>
+  <div id="questionsList"></div>
+  <div style="text-align:center;">
+    <button class="general-btn" onclick="submitQuizAnswers()">Submit Answers</button>
+    <button class="general-btn logout-btn" onclick="backToCourses()">Back to Courses</button>
+  </div>
+</div>
+
+<div id="leaderboardPage">
+  <h2 style="text-align:center; margin-bottom:20px;">Leaderboard</h2>
+  <div class="leaderboard-top" id="leaderTop3"></div>
+  <table>
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Student</th>
+        <th>Total Points</th>
+      </tr>
+    </thead>
+    <tbody id="leaderboardList"></tbody>
+  </table>
+  <div style="text-align:center; margin-top:20px;">
+    <button class="general-btn logout-btn" onclick="backToCourses()">Back to Courses</button>
+  </div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyCUzEzN0yXHHXWJbnYjfpkQVhQJDXAgd4o",
+  authDomain: "ph31cli.firebaseapp.com",
+  projectId: "ph31cli",
+  storageBucket: "ph31cli.firebasestorage.app",
+  messagingSenderId: "479571822414",
+  appId: "1:479571822414:web:98b7b4e50177cc1acdc01f",
+  measurementId: "G-HJF0WBCG9M"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.firestore();
+
+let currentUser = '';
+let currentQuiz = null;
+let selectedAnswers = [];
+
+function login(){
+  const username = document.getElementById('username').value.trim();
+  if(!username){ alert("Please enter your name"); return; }
+  currentUser = username;
+  const userRef = db.collection("users").doc(currentUser);
+  userRef.get().then(doc=>{
+    if(!doc.exists){ userRef.set({name: currentUser, points:0}); }
+  }).finally(()=>{
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("coursesPage").style.display = "block";
+    showCourses();
+  });
+}
+
+function logout(){
+  currentUser='';
+  document.getElementById("loginPage").style.display = "flex";
+  document.getElementById("coursesPage").style.display = "none";
+  document.getElementById("quizPage").style.display = "none";
+  document.getElementById("leaderboardPage").style.display = "none";
+  document.getElementById('username').value='';
+}
+
+function showCourses(){
+  const courses = [
+    "Analytical Chemistry",
+    "Pharmacognosy",
+    "Organic Chemistry",
+    "Pharmacy Orientation",
+    "Scientific Writing"
+  ];
+  const list = document.getElementById("coursesList");
+  list.innerHTML='';
+  courses.forEach(c=>{
+    const div = document.createElement('div');
+    div.className='course-card';
+    div.textContent = c;
+    div.onclick = ()=>loadQuiz(c);
+    list.appendChild(div);
+  });
+}
+
+function loadQuiz(course){
+  const date = new Date().toISOString().slice(0,10);
+  const quizId = course+"_"+date;
+  db.collection("quizzes").doc(quizId).get().then(doc=>{
+    if(!doc.exists){ alert("Today's quiz is not uploaded yet"); return; }
+    currentQuiz = doc.data();
+    currentQuiz.course_id = course;
+    currentQuiz.date = date;
+    selectedAnswers = new Array(currentQuiz.questions.length).fill('');
+    showQuizPage(course, currentQuiz.questions);
+  });
+}
+
+function showQuizPage(course, questions){
+  document.getElementById("coursesPage").style.display = "none";
+  document.getElementById("quizPage").style.display = "block";
+  document.getElementById("quizTitle").textContent = "Quiz: "+course;
+  const qlist = document.getElementById("questionsList");
+  qlist.innerHTML='';
+  questions.forEach((q,i)=>{
+    const div = document.createElement('div');
+    div.className='question-card';
+    div.innerHTML=`<p>${i+1}. ${q.question_text}</p>`;
+    q.options.forEach(opt=>{
+      const btn = document.createElement('button');
+      btn.className='option-btn';
+      btn.innerText = opt;
+      btn.onclick = ()=>{
+        selectedAnswers[i] = opt;
+        Array.from(div.getElementsByClassName('option-btn')).forEach(b=>b.classList.remove('option-selected'));
+        btn.classList.add('option-selected');
+      };
+      div.appendChild(btn);
+    });
+    qlist.appendChild(div);
+  });
+}
+
+function submitQuizAnswers(){
+  if(!currentQuiz) return;
+  const quizId = currentQuiz.course_id+"_"+currentQuiz.date;
+  db.collection("submissions").where("user_id","==",currentUser).where("quiz_id","==",quizId).get().then(snap=>{
+    if(!snap.empty){ alert("You already submitted today's quiz!"); return; }
+    let score=0;
+    currentQuiz.questions.forEach((q,i)=>{ if(selectedAnswers[i]===q.correct_answer) score++; });
+    db.collection("submissions").add({ user_id:currentUser, quiz_id: quizId, answers:selectedAnswers, score, timestamp:new Date() });
+    db.collection("users").doc(currentUser).update({ points: firebase.firestore.FieldValue.increment(score) }).then(()=>{ alert("Answers submitted! Your score: "+score); backToCourses(); });
+  });
+}
+
+function backToCourses(){
+  document.getElementById("quizPage").style.display = "none";
+  document.getElementById("leaderboardPage").style.display = "none";
+  document.getElementById("coursesPage").style.display = "block";
+}
+
+function showLeaderboard(){
+  document.getElementById("coursesPage").style.display = "none";
+  document.getElementById("leaderboardPage").style.display = "block";
+  const topDiv = document.getElementById("leaderTop3");
+  const tbody = document.getElementById("leaderboardList");
+  topDiv.innerHTML=''; tbody.innerHTML='';
+  db.collection("users").get().then(snapshot=>{
+    let users = [];
+    snapshot.forEach(doc=> users.push(doc.data()));
+    users.sort((a,b)=>b.points - a.points);
+    users.slice(0,3).forEach((user,i)=>{
+      const div = document.createElement('div');
+      div.className='leader-card '+(i===0?'gold':i===1?'silver':'bronze');
+      div.innerHTML=`<h3>${user.name}</h3><p>Points: ${user.points}</p>`;
+      topDiv.appendChild(div);
+    });
+    users.forEach((user,i)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML=`<td>${i+1}</td><td>${user.name}</td><td>${user.points}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+</script>
+
+</body>
+</html>
